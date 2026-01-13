@@ -2,11 +2,9 @@ GRAPH = File.readlines("input.txt").map{ it.scan(/(...): (.*)/)}
            .flatten(1)
            .map{|node, neighbours| [node, neighbours.split]}
            .to_h
+GRAPH.default_proc = lambda{|h,k| h[k]=[]}
 
-
-def pred(n)
-    GRAPH.select{|k,v| v.include?(n)}.map(&:first)
-end
+def parents(n) = GRAPH.select{|k,v| v.include?(n)}.map(&:first)
 
 def children(node)
     queue = [node]
@@ -14,13 +12,9 @@ def children(node)
 
     until queue.empty?
         n = queue.pop
-        visited << n
-        neighbours = GRAPH[n]
-        unless neighbours.nil?
-            GRAPH[n].each {
-                queue << it unless visited.include?(it)
-            }
-        end
+        next if visited.include?(n)
+        visited << n        
+        queue.concat(GRAPH[n])       
     end
     visited
 end
@@ -31,37 +25,22 @@ def solve(start, target)
     pathcount = Hash.new{|h,k| h[k] = 0 unless children.include?(k)}
     pathcount[start] = 1
     visited = Set.new
-    queue = GRAPH[start].dup    
+    queue = GRAPH[start].dup
+
     until queue.empty?
         n = queue.shift
         next if visited.include?(n)
-        #puts "n: #{n}"
-        p = pred(n).map{pathcount[it]}
-        if p.any?(nil)          
-            queue << n unless n == target 
-            next
-        end
-        pathcount[n] = p.sum
+        
+        counts = parents(n).map{pathcount[it]}
+        next if counts.any?(nil)          
+            
+        pathcount[n] = counts.sum
         visited << n
-        GRAPH[n].each {queue << it } unless GRAPH[n].nil?
-        #puts "queue: #{queue}"
-        #puts "path: #{pathcount}"
-        #gets
+        queue.concat(GRAPH[n])
     end
     pathcount[target]
 end
 
-#count(["svr"], "dac")
+paths = [["svr", "fft", "dac", "out"], ["svr", "dac", "fft", "out"]]
 
-#p PATHCOUNT["dac"]
-
-p solve("dac", "out")
-
-# svr -> dac: 300856682806
-# svr -> fft: 16279    
-# dac -> fft: 0
-# fft -> dac: 3408588
-# fft -> out: 2345470204960
-# dac -> out: 9055
-
-# 409447 * 1854003136 * 9055 = 6873795579443546560
+puts paths.map{it.each_cons(2).map{solve(*it)}}.sum{it.reduce(&:*)}

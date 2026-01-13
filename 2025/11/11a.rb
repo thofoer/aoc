@@ -5,9 +5,7 @@ TREE = File.readlines("input.txt").map{ it.scan(/(...): (.*)/)}
 
 def solve(node, target)
     return 1 if node == target
-    n = TREE[node]
-    n.nil? ? 0 : n.map{solve(it, target)}.compact.sum
+    TREE[node].map{solve(it, target)}.sum
 end
 
-p solve("you", "out")
-p solve("svr", "fft")
+puts solve("you", "out")
