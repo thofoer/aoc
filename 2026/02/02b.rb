@@ -21,4 +21,4 @@ end
 
 p total
 
-## gpt-6 luna, 20 sec, 32k input tokens, 2k output tokens
+## gpt-6 luna, 18 sec, 32k input tokens, 2k output tokens, 0.2 credits
